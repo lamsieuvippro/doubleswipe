@@ -1,0 +1,22 @@
+name: Build DoubleSwipe
+on:
+  workflow_dispatch:
+  push:
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Cai Theos
+        uses: Randomblock1/theos-action@v1
+      - name: Build (rootful)
+        run: make package FINALPACKAGE=1
+      - name: Build (rootless)
+        run: |
+          make clean
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+      - name: Luu file deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: DoubleSwipe-deb
+          path: packages/*.deb
