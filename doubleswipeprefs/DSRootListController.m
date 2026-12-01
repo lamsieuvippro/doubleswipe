@@ -1,3 +1,4 @@
+#import <objc/message.h>
 #import <Preferences/PSListController.h>
 #import <Preferences/PSSpecifier.h>
 
@@ -18,9 +19,8 @@ static NSString *const kDomain = @"com.example.doubleswipe";
 
         NSMutableArray *items = [NSMutableArray array];
         Class wsClass = NSClassFromString(@"LSApplicationWorkspace");
-        id ws = [wsClass performSelector:NSSelectorFromString(@"defaultWorkspace")];
-        NSArray *apps = [ws performSelector:NSSelectorFromString(@"allInstalledApplications")];
-
+        id ws = ((id (*)(id, SEL))objc_msgSend)(wsClass, NSSelectorFromString(@"defaultWorkspace"));
+NSArray *apps = ((NSArray *(*)(id, SEL))objc_msgSend)(ws, NSSelectorFromString(@"allInstalledApplications"));
         for (id proxy in apps) {
             NSString *type = [proxy valueForKey:@"applicationType"];
             if (![type isEqualToString:@"User"]) continue;
