@@ -1,0 +1,9 @@
+Package: com.example.doubleswipe
+Name: DoubleSwipe
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: Vuốt 2 lần mới thoát app được chọn
+Maintainer: you
+Author: you
+Section: Tweaks
+Depends: mobilesubstrate, preferenceloader
