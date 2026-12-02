@@ -27,6 +27,7 @@ static BOOL isEnabledForThisApp(void) {
 
 static UIRectEdge ds_edges(id self, SEL _cmd) { return UIRectEdgeBottom; }
 static BOOL ds_hide(id self, SEL _cmd) { return YES; }
+static id ds_nil(id self, SEL _cmd) { return nil; }
 
 // Nhiều app (SwiftUI, Unity...) tự ghi đè 2 hàm này trong class con,
 // nên ép ghi đè lại cho chính class đó.
@@ -41,6 +42,9 @@ static void patchChain(Class c) {
             [done addObject:n];
             class_replaceMethod(c, @selector(preferredScreenEdgesDeferringSystemGestures), (IMP)ds_edges, "Q@:");
             class_replaceMethod(c, @selector(prefersHomeIndicatorAutoHidden), (IMP)ds_hide, "B@:");
+            // UIHostingController (SwiftUI) trả về view controller con -> iOS hỏi con thay vì hỏi chính nó.
+            class_replaceMethod(c, @selector(childViewControllerForScreenEdgesDeferringSystemGestures), (IMP)ds_nil, "@@:");
+            class_replaceMethod(c, @selector(childViewControllerForHomeIndicatorAutoHidden), (IMP)ds_nil, "@@:");
         }
         c = class_getSuperclass(c);
     }
@@ -91,7 +95,7 @@ static void showDebugAlert(BOOL on) {
         UIViewController *root = w.rootViewController;
         UIViewController *child = [root childViewControllerForScreenEdgesDeferringSystemGestures];
         NSString *info = [NSString stringWithFormat:
-            @"%@\nroot: %@\nroot edges: %lu (can 4)\ntop: %@\ntop edges: %lu (can 4)\nroot hideHome: %d (can 1)\nroot child: %@\nwindows: %lu",
+            @"%@\nroot: %@\nroot edges: %lu (can 4)\ntop: %@\ntop edges: %lu (can 4)\nroot hideHome: %d (can 1)\nroot child: %@ (can nil)\nwindows: %lu",
             (on ? @"BẬT cho app này" : @"TẮT cho app này"),
             NSStringFromClass([root class]),
             (unsigned long)[root preferredScreenEdgesDeferringSystemGestures],
