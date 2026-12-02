@@ -88,8 +88,20 @@ static void showDebugAlert(BOOL on) {
         UIViewController *top = w.rootViewController;
         while (top.presentedViewController) top = top.presentedViewController;
         if (!top) return;
+        UIViewController *root = w.rootViewController;
+        UIViewController *child = [root childViewControllerForScreenEdgesDeferringSystemGestures];
+        NSString *info = [NSString stringWithFormat:
+            @"%@\nroot: %@\nroot edges: %lu (can 4)\ntop: %@\ntop edges: %lu (can 4)\nroot hideHome: %d (can 1)\nroot child: %@\nwindows: %lu",
+            (on ? @"BẬT cho app này" : @"TẮT cho app này"),
+            NSStringFromClass([root class]),
+            (unsigned long)[root preferredScreenEdgesDeferringSystemGestures],
+            NSStringFromClass([top class]),
+            (unsigned long)[top preferredScreenEdgesDeferringSystemGestures],
+            (int)[root prefersHomeIndicatorAutoHidden],
+            child ? NSStringFromClass([child class]) : @"nil",
+            (unsigned long)UIApplication.sharedApplication.windows.count];
         UIAlertController *a = [UIAlertController alertControllerWithTitle:@"DoubleSwipe"
-            message:(on ? @"BẬT cho app này" : @"TẮT cho app này (chưa đọc được cài đặt)")
+            message:info
             preferredStyle:UIAlertControllerStyleAlert];
         [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
         [top presentViewController:a animated:YES completion:nil];
