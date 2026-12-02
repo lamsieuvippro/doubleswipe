@@ -72,8 +72,48 @@ static void patchChain(Class c) {
 %end
 %end
 
+// ===== CHẾ ĐỘ DEBUG: hiện hộp thoại báo tình trạng. Xong việc kiểm tra thì đổi 1 thành 0 =====
+#define DS_DEBUG 1
+
+#if DS_DEBUG
+static void showDebugAlert(BOOL on) {
+    dispatch_after(dispatch_time(DISPATCH_TIME_NOW, (int64_t)(2.0 * NSEC_PER_SEC)), dispatch_get_main_queue(), ^{
+        UIWindow *w = nil;
+        for (UIScene *sc in UIApplication.sharedApplication.connectedScenes) {
+            if (![sc isKindOfClass:[UIWindowScene class]]) continue;
+            for (UIWindow *x in ((UIWindowScene *)sc).windows) {
+                if (x.isKeyWindow) w = x;
+            }
+        }
+        UIViewController *top = w.rootViewController;
+        while (top.presentedViewController) top = top.presentedViewController;
+        if (!top) return;
+        UIAlertController *a = [UIAlertController alertControllerWithTitle:@"DoubleSwipe"
+            message:(on ? @"BẬT cho app này" : @"TẮT cho app này (chưa đọc được cài đặt)")
+            preferredStyle:UIAlertControllerStyleAlert];
+        [a addAction:[UIAlertAction actionWithTitle:@"OK" style:UIAlertActionStyleDefault handler:nil]];
+        [top presentViewController:a animated:YES completion:nil];
+    });
+}
+#endif
+
 %ctor {
-    if (isEnabledForThisApp()) {
+    BOOL on = isEnabledForThisApp();
+    if (on) {
         %init(Main);
     }
+#if DS_DEBUG
+    NSString *bid = NSBundle.mainBundle.bundleIdentifier;
+    if (bid && ![bid hasPrefix:@"com.apple."]) {
+        __block BOOL shown = NO;
+        [[NSNotificationCenter defaultCenter] addObserverForName:UIApplicationDidBecomeActiveNotification
+                                                          object:nil
+                                                           queue:[NSOperationQueue mainQueue]
+                                                      usingBlock:^(NSNotification *n) {
+            if (shown) return;
+            shown = YES;
+            showDebugAlert(on);
+        }];
+    }
+#endif
 }
