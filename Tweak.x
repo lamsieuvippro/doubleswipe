@@ -26,7 +26,7 @@ static BOOL isEnabledForThisApp(void) {
 }
 
 static UIRectEdge ds_edges(id self, SEL _cmd) { return UIRectEdgeBottom; }
-static BOOL ds_hide(id self, SEL _cmd) { return YES; }
+static BOOL ds_hide(id self, SEL _cmd) { return NO; }
 static id ds_nil(id self, SEL _cmd) { return nil; }
 
 // Nhiều app (SwiftUI, Unity...) tự ghi đè 2 hàm này trong class con,
@@ -71,13 +71,14 @@ static void patchChain(Class c) {
     return nil;
 }
 - (BOOL)prefersHomeIndicatorAutoHidden {
-    return YES;
+    // Phải để NO: nếu ẩn thanh Home thì iOS bỏ qua yêu cầu "vuốt 2 lần".
+    return NO;
 }
 %end
 %end
 
 // ===== CHẾ ĐỘ DEBUG: hiện hộp thoại báo tình trạng. Xong việc kiểm tra thì đổi 1 thành 0 =====
-#define DS_DEBUG 1
+#define DS_DEBUG 0
 
 #if DS_DEBUG
 static void showDebugAlert(BOOL on) {
@@ -95,7 +96,7 @@ static void showDebugAlert(BOOL on) {
         UIViewController *root = w.rootViewController;
         UIViewController *child = [root childViewControllerForScreenEdgesDeferringSystemGestures];
         NSString *info = [NSString stringWithFormat:
-            @"%@\nroot: %@\nroot edges: %lu (can 4)\ntop: %@\ntop edges: %lu (can 4)\nroot hideHome: %d (can 1)\nroot child: %@ (can nil)\nwindows: %lu",
+            @"%@\nroot: %@\nroot edges: %lu (can 4)\ntop: %@\ntop edges: %lu (can 4)\nroot hideHome: %d (can 0)\nroot child: %@ (can nil)\nwindows: %lu",
             (on ? @"BẬT cho app này" : @"TẮT cho app này"),
             NSStringFromClass([root class]),
             (unsigned long)[root preferredScreenEdgesDeferringSystemGestures],
